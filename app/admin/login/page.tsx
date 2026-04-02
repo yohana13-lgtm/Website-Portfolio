@@ -41,6 +41,7 @@ export default function LoginPage() {
   }
 
   return (
+    <div className="admin-root" data-admin-theme="light">
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 w-full max-w-md">
         <div className="text-center mb-8">
@@ -98,6 +99,7 @@ export default function LoginPage() {
           </button>
         </form>
       </div>
+    </div>
     </div>
   )
 }

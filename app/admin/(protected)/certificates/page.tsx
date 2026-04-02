@@ -128,14 +128,16 @@ export default function CertificatesPage() {
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
                 <tr>
+                  <th className="py-4 px-6 font-medium w-16">No</th>
                   <th className="py-4 px-6 font-medium">Certificate</th>
                   <th className="py-4 px-6 font-medium">Issuer & Date</th>
                   <th className="py-4 px-6 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {certificates.map((cert) => (
+                {certificates.map((cert, index) => (
                   <tr key={cert.id} className="hover:bg-slate-50/50">
+                    <td className="py-4 px-6 text-slate-500 font-medium">{index + 1}</td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-4">
                         <div className="w-16 h-12 relative rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">

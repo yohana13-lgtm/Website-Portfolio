@@ -55,19 +55,22 @@ export default function Certificates({ certificates }: { certificates: Certifica
                   const isActive = index === currentIndex
                   const diff = (index - currentIndex + certificates.length) % certificates.length
 
-                  let offset = 0
-                  if (diff === 0) offset = 0
-                  else if (diff === 1) offset = 1
-                  else if (diff === 2 && certificates.length > 4) offset = 2
-                  else if (diff === certificates.length - 1) offset = -1
-                  else if (diff === certificates.length - 2 && certificates.length > 4) offset = -2
-                  else return null
+                  let offset = diff
+                  if (diff > Math.floor(certificates.length / 2)) {
+                    offset = diff - certificates.length
+                  }
 
-                  const rotateZ = offset * 12
-                  const xTranslate = offset * 140
-                  const yTranslate = Math.abs(offset) * 25
-                  const scale = 1 - Math.abs(offset) * 0.04
-                  const opacity = 1 - Math.abs(offset) * 0.15
+                  // Batasi penyebaran visual agar setelah kartu ke-2 jaraknya sangat rapat menjadi tumpukan
+                  let visualOffset = offset
+                  if (Math.abs(offset) > 2) {
+                    visualOffset = Math.sign(offset) * (2 + (Math.abs(offset) - 2) * 0.15)
+                  }
+
+                  const rotateZ = visualOffset * 12
+                  const xTranslate = visualOffset * 140
+                  const yTranslate = Math.abs(visualOffset) * 25
+                  const scale = Math.max(0, 1 - Math.abs(offset) * 0.04)
+                  const opacity = Math.max(0, 1 - Math.abs(offset) * 0.12)
                   const zIndex = 10 - Math.abs(offset)
 
                   return (

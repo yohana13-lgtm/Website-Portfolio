@@ -193,6 +193,7 @@ export default function ProjectsPage() {
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
                 <tr>
+                  <th className="py-4 px-6 font-medium w-16">No</th>
                   <th className="py-4 px-6 font-medium">Project</th>
                   <th className="py-4 px-6 font-medium">Links</th>
                   <th className="py-4 px-6 font-medium">Featured</th>
@@ -200,8 +201,9 @@ export default function ProjectsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {projects.map((proj) => (
+                {projects.map((proj, index) => (
                   <tr key={proj.id} className="hover:bg-slate-50/50">
+                    <td className="py-4 px-6 text-slate-500 font-medium">{index + 1}</td>
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-4">
                         <div className="w-16 h-12 relative rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">

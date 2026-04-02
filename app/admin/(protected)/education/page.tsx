@@ -107,6 +107,7 @@ export default function EducationPage() {
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
                 <tr>
+                  <th className="py-4 px-6 font-medium w-16">No</th>
                   <th className="py-4 px-6 font-medium">University</th>
                   <th className="py-4 px-6 font-medium">GPA</th>
                   <th className="py-4 px-6 font-medium">Years</th>
@@ -114,8 +115,9 @@ export default function EducationPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {educationList.map((edu) => (
+                {educationList.map((edu, index) => (
                   <tr key={edu.id} className="hover:bg-slate-50/50">
+                    <td className="py-4 px-6 text-slate-500 font-medium">{index + 1}</td>
                     <td className="py-4 px-6 font-semibold text-slate-800">{edu.university_name || 'University'}</td>
                     <td className="py-4 px-6 text-sm text-slate-600">{edu.gpa || '-'}</td>
                     <td className="py-4 px-6 text-sm text-slate-600">

@@ -106,14 +106,16 @@ export default function OrganizationsPage() {
             <table className="w-full text-left">
               <thead className="bg-slate-50 border-b border-slate-100 text-slate-500 text-sm">
                 <tr>
+                  <th className="py-4 px-6 font-medium w-16">No</th>
                   <th className="py-4 px-6 font-medium">Organization & Role</th>
                   <th className="py-4 px-6 font-medium">Timeline</th>
                   <th className="py-4 px-6 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {organizations.map((org) => (
+                {organizations.map((org, index) => (
                   <tr key={org.id} className="hover:bg-slate-50/50">
+                    <td className="py-4 px-6 text-slate-500 font-medium">{index + 1}</td>
                     <td className="py-4 px-6">
                       <p className="font-semibold text-slate-800">{org.name || 'Organization'}</p>
                       <p className="text-sm text-slate-500">{org.role || 'Role'}</p>

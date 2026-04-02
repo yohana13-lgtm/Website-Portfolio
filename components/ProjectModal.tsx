@@ -3,7 +3,7 @@
 import { useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
-import { X, ExternalLink, Github, Code2, Cpu, Globe2, Sparkles, Box } from 'lucide-react'
+import { X, Code2, Cpu, Globe2, Sparkles, Github } from 'lucide-react'
 import type { Project } from '@/lib/types'
 
 interface ProjectModalProps {
@@ -47,162 +47,113 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative bg-surface rounded-[2rem] shadow-2xl w-full max-w-7xl max-h-[90vh] overflow-hidden flex flex-col border border-border"
+          className="relative bg-surface rounded-[2rem] shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col border border-border"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Top Header Section */}
-          <div className="bg-[#1a1625] dark:bg-[#111111] px-6 py-6 sm:px-10 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative">
-            <button
-              onClick={onClose}
-              className="absolute top-6 right-6 z-10 p-2 rounded-full bg-surface-alt/30 border border-border text-white hover:bg-accent hover:border-accent hover:text-white transition-all shadow-sm"
-              aria-label="Close modal"
-            >
-              <X size={20} />
-            </button>
-            
-            <div className="flex items-center gap-5 pr-14">
-              <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-surface border-2 border-accent/30 items-center justify-center shrink-0">
-                <Globe2 size={28} className="text-accent" />
+
+          {/* ── Header ── */}
+          <div className="bg-[#1a1625] px-6 py-5 sm:px-8 border-b border-border flex items-center justify-between gap-4 relative shrink-0">
+            <div className="flex items-center gap-4 pr-12">
+              <div className="hidden sm:flex w-12 h-12 rounded-xl bg-white/10 border border-white/20 items-center justify-center shrink-0">
+                <Globe2 size={22} className="text-accent" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-3 mb-1.5">
-                  <h2 className="font-heading font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
+                <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                  <h2 className="font-heading font-black text-xl sm:text-2xl text-white uppercase tracking-tight leading-none">
                     {project.name ?? 'Untitled'}
                   </h2>
-                  <span className="bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/30 text-[10px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-widest hidden sm:inline-block">
+                  <span className="bg-[#22c55e]/20 text-[#22c55e] border border-[#22c55e]/30 text-[9px] font-bold px-2 py-0.5 rounded-sm uppercase tracking-widest">
                     Active
                   </span>
                 </div>
                 {project.short_description && (
-                  <p className="font-body text-white/70 text-sm font-medium">
+                  <p className="font-body text-white/60 text-xs mt-0.5">
                     {project.short_description}
                   </p>
                 )}
               </div>
             </div>
+            <button
+              onClick={onClose}
+              className="absolute top-5 right-5 p-2 rounded-full bg-white/10 border border-white/20 text-white hover:bg-accent hover:border-accent transition-all"
+              aria-label="Close modal"
+            >
+              <X size={18} />
+            </button>
           </div>
 
-          {/* Main Content Area - 3 Column Grid */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-surface-alt">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 h-full">
-              
-              {/* Left Column: Details */}
-              <div className="col-span-1 lg:col-span-3 flex flex-col gap-5">
+          {/* ── Body ── */}
+          <div className="flex-1 overflow-y-auto bg-surface-alt p-4 sm:p-5">
+            {/*
+              3-column layout (desktop):
+              [Project Details 32%] | [Preview + Buttons 54%] | [Tech Stack 14%]
+
+              Tech stack kolom sangat sempit — hanya tampilkan icon + nama singkat
+              Mobile: stacked — Preview → Details → Tech Stack
+            */}
+            <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,32%)_minmax(0,54%)_minmax(0,14%)] gap-4 h-full">
+
+              {/* ── Kolom 1 (Kiri): Project Details ── */}
+              <div className="bg-surface rounded-2xl border border-border p-5 flex flex-col gap-3 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
+
+                <div className="flex items-center gap-2 pb-2 border-b border-border shrink-0">
+                  <div className="w-6 h-6 rounded-md bg-accent/10 flex items-center justify-center shrink-0">
+                    <Code2 size={13} className="text-accent" />
+                  </div>
+                  <h4 className="font-heading font-bold text-primary text-[10px] uppercase tracking-widest">
+                    Project Details
+                  </h4>
+                </div>
+
                 {project.long_description ? (
-                  <div className="bg-surface rounded-2xl p-6 shadow-sm border border-border relative overflow-hidden group">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-accent" />
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent">
-                        <Code2 size={16} />
-                      </div>
-                      <h4 className="font-heading font-bold text-primary text-sm uppercase tracking-widest">
-                        Project Details
-                      </h4>
-                    </div>
-                    <div className="font-body text-secondary text-sm leading-relaxed whitespace-pre-wrap">
-                      {project.long_description}
-                    </div>
+                  <div className="font-body text-secondary text-sm leading-relaxed whitespace-pre-wrap flex-1 overflow-y-auto pr-1">
+                    {project.long_description}
                   </div>
                 ) : (
-                  <div className="bg-surface rounded-2xl p-6 shadow-sm border border-border relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1 h-full bg-muted" />
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="w-8 h-8 rounded-lg bg-muted/10 flex items-center justify-center text-muted">
-                        <Box size={16} />
-                      </div>
-                      <h4 className="font-heading font-bold text-primary text-sm uppercase tracking-widest">
-                        No additional details
-                      </h4>
-                    </div>
-                  </div>
+                  <p className="text-secondary text-sm italic">No project details provided.</p>
                 )}
               </div>
 
-              {/* Center Column: Image */}
-              <div className="col-span-1 lg:col-span-6 flex flex-col">
-                <div className="bg-surface rounded-2xl shadow-sm border border-border overflow-hidden h-full min-h-[300px] flex flex-col">
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-alt/50">
-                     <h4 className="font-heading font-bold text-primary text-xs uppercase tracking-widest">
-                       System Preview
-                     </h4>
-                     <div className="flex gap-1.5">
-                       <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                       <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
-                       <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
-                     </div>
+              {/* ── Kolom 2 (Tengah): System Preview + Buttons ── */}
+              <div className="flex flex-col gap-3">
+                <div className="bg-surface rounded-2xl border border-border overflow-hidden flex flex-col flex-1">
+                  <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-surface-alt/60 shrink-0">
+                    <span className="font-heading font-bold text-primary text-[10px] uppercase tracking-widest">
+                      System Preview
+                    </span>
+                    <div className="flex gap-1.5">
+                      <div className="w-2 h-2 rounded-full bg-red-400" />
+                      <div className="w-2 h-2 rounded-full bg-yellow-400" />
+                      <div className="w-2 h-2 rounded-full bg-green-400" />
+                    </div>
                   </div>
-                  <div className="flex-1 relative bg-border/20 p-4 shrink-0 flex items-center justify-center group pointer-events-none">
+                  <div className="relative w-full flex-1 min-h-[280px] bg-border/20">
                     {project.image_url ? (
-                      <div className="relative w-full h-full min-h-[400px]">
-                        <Image
-                          src={project.image_url}
-                          alt={project.name ?? 'Project Image'}
-                          fill
-                          className="object-contain drop-shadow-xl"
-                        />
-                      </div>
+                      <Image
+                        src={project.image_url}
+                        alt={project.name ?? 'Project preview'}
+                        fill
+                        className="object-cover object-top"
+                      />
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-secondary opacity-50 h-full min-h-[400px]">
-                        <Globe2 size={48} className="mb-4" />
-                        <span className="font-mono text-sm uppercase">Image Unavailable</span>
+                      <div className="flex flex-col items-center justify-center h-full text-secondary opacity-40 gap-2">
+                        <Globe2 size={36} />
+                        <span className="font-mono text-xs uppercase">No Preview</span>
                       </div>
                     )}
                   </div>
                 </div>
-              </div>
 
-              {/* Right Column: Tech Stack & Links */}
-              <div className="col-span-1 lg:col-span-3 flex flex-col gap-5">
-                {/* Tech Stack Block */}
-                <div className="bg-surface rounded-2xl p-6 shadow-sm border border-border">
-                  <div className="flex items-center gap-2 mb-6">
-                     <span className="font-heading font-black text-primary text-base uppercase tracking-widest flex items-center gap-2 border-b-2 border-accent-purple pb-1 inline-flex">
-                        <Cpu size={18} className="text-accent-purple" />
-                        Tech Stack
-                     </span>
-                  </div>
-                  
-                  {project.project_tech_stack && project.project_tech_stack.length > 0 ? (
-                    <div className="flex flex-col gap-2.5">
-                      {project.project_tech_stack.map((ts, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-surface-alt border border-border text-primary text-xs font-semibold px-3 py-2.5 rounded-xl flex items-center gap-3 hover:border-accent-purple transition-colors"
-                        >
-                          {ts.skills?.icon_url ? (
-                            <div className="bg-surface p-1 rounded-md shadow-sm border border-border">
-                              <Image
-                                src={ts.skills.icon_url}
-                                alt={ts.skills?.name ?? ''}
-                                width={18}
-                                height={18}
-                                className="w-4.5 h-4.5 object-contain"
-                              />
-                            </div>
-                          ) : (
-                            <div className="w-6 h-6 bg-surface rounded-md shadow-sm border border-border flex items-center justify-center text-[10px] uppercase">
-                              {(ts.skills?.name ?? '?').charAt(0)}
-                            </div>
-                          )}
-                          <span className="font-body">{ts.skills?.name ?? 'Tech'}</span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-secondary text-xs italic">No tech stack specified.</p>
-                  )}
-                </div>
-
-                {/* Actions Block */}
-                <div className="flex flex-col gap-3 mt-auto">
+                <div className="flex flex-col gap-2 shrink-0">
                   {project.github_url && (
                     <a
                       href={project.github_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-3 bg-[#111111] dark:bg-white text-white dark:text-black font-heading font-black uppercase tracking-widest px-6 py-4 rounded-2xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-md group"
+                      className="w-full flex items-center justify-center gap-2.5 bg-[#111111] text-white font-heading font-black uppercase tracking-widest px-5 py-3 rounded-xl text-xs hover:scale-[1.02] active:scale-95 transition-all"
                     >
-                      <Github size={18} />
+                      <Github size={15} />
                       View Code
                     </a>
                   )}
@@ -211,16 +162,62 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       href={project.live_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-3 bg-accent text-white font-heading font-black uppercase tracking-widest px-6 py-4 rounded-2xl text-sm hover:scale-[1.02] active:scale-95 transition-all shadow-md hover:shadow-accent/40 group"
+                      className="w-full flex items-center justify-center gap-2.5 bg-accent text-white font-heading font-black uppercase tracking-widest px-5 py-3 rounded-xl text-xs hover:scale-[1.02] active:scale-95 transition-all hover:shadow-lg hover:shadow-accent/30"
                     >
-                      <Sparkles size={18} />
+                      <Sparkles size={15} />
                       Live System
                     </a>
                   )}
                 </div>
               </div>
+
+              {/* ── Kolom 3 (Kanan): Tech Stack — compact, icon-centered ── */}
+              <div className="bg-surface rounded-2xl border border-border p-3 flex flex-col gap-2">
+                {/* Header: hanya icon, label disembunyikan agar muat */}
+                <div className="flex items-center justify-center gap-1.5 pb-2 border-b border-border shrink-0">
+                  <Cpu size={13} className="text-accent-purple" />
+                  <h4 className="font-heading font-bold text-primary text-[9px] uppercase tracking-widest">
+                    Stack
+                  </h4>
+                </div>
+
+                {project.project_tech_stack && project.project_tech_stack.length > 0 ? (
+                  <div className="flex flex-col gap-1.5 overflow-y-auto">
+                    {project.project_tech_stack.map((ts, idx) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col items-center gap-1 bg-surface-alt border border-border rounded-xl p-2 hover:border-accent-purple transition-colors shrink-0 group"
+                        title={ts.skills?.name ?? ''}
+                      >
+                        {ts.skills?.icon_url ? (
+                          <div className="w-6 h-6 relative shrink-0">
+                            <Image
+                              src={ts.skills.icon_url}
+                              alt={ts.skills?.name ?? ''}
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-6 h-6 rounded-md bg-surface border border-border flex items-center justify-center text-[9px] uppercase font-bold text-muted shrink-0">
+                            {(ts.skills?.name ?? '?').charAt(0)}
+                          </div>
+                        )}
+                        {/* Nama dipotong agar muat di kolom sempit */}
+                        <span className="font-body text-[9px] font-semibold text-secondary text-center leading-tight w-full truncate">
+                          {ts.skills?.name ?? 'Tech'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-secondary text-[10px] italic text-center">—</p>
+                )}
+              </div>
+
             </div>
           </div>
+
         </motion.div>
       </motion.div>
     </AnimatePresence>
