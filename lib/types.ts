@@ -17,6 +17,7 @@ export interface Education {
   gpa: number | null
   start_year: number | null
   end_year: number | null
+  program_studi: string | null
 }
 
 export interface Organization {

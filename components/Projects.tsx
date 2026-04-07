@@ -8,15 +8,24 @@ import ProjectModal from '@/components/ProjectModal'
 // ─── Card transition variants removed (using CSS transitions) ──────
 
 // ─── Inertia tilt hook — ref-driven, zero re-renders ─────────────
-function useInertialTilt(cardRef: React.RefObject<HTMLDivElement | null>) {
+function useInertialTilt(cardRef: React.RefObject<HTMLDivElement | null>, isActive: boolean) {
   const tiltRef    = useRef({ rx: 0, ry: 0 })
-  const targetRef  = useRef({ rx: 0, ry: 0 })
+    const targetRef  = useRef({ rx: 0, ry: 0 })
   const rafRef     = useRef<number | null>(null)
   const glowRef    = useRef<HTMLDivElement>(null)
 
   const loop = useCallback(() => {
+    rafRef.current = requestAnimationFrame(loop)
+    
     const t = tiltRef.current
     const g = targetRef.current
+
+    // Optimization: Stop computing if not active AND already returned to flat (0,0)
+    if (!isActive && Math.abs(t.rx) < 0.01 && Math.abs(t.ry) < 0.01 && Math.abs(g.rx) === 0 && Math.abs(g.ry) === 0) {
+      if (cardRef.current) cardRef.current.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`
+      return
+    }
+
     // Lerp toward target (inertia — continues gliding after mouse leave)
     t.rx += (g.rx - t.rx) * 0.07
     t.ry += (g.ry - t.ry) * 0.07
@@ -25,8 +34,7 @@ function useInertialTilt(cardRef: React.RefObject<HTMLDivElement | null>) {
     if (el) {
       el.style.transform = `perspective(1000px) rotateX(${t.rx}deg) rotateY(${t.ry}deg) scale(1.012)`
     }
-    rafRef.current = requestAnimationFrame(loop)
-  }, [cardRef])
+  }, [cardRef, isActive])
 
   const onMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const el = cardRef.current
@@ -73,7 +81,7 @@ function ProjectCard({
   onOpen: () => void
 }) {
   const cardRef = useRef<HTMLDivElement>(null)
-  const { onMove, onLeave, glowRef } = useInertialTilt(cardRef)
+  const { onMove, onLeave, glowRef } = useInertialTilt(cardRef, isActive)
 
   return (
     <div style={{ pointerEvents: isActive ? 'auto' : 'none', willChange: 'transform, opacity' }}>
@@ -211,14 +219,36 @@ export default function Projects({ projects }: { projects: Project[] }) {
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center pt-16 lg:pt-0">
 
             {/* LEFT: Project index nav */}
-            <div className="lg:col-span-5 flex flex-col justify-center h-full z-20">
-              <div className="mb-8 lg:mb-12">
-                <h2 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black text-primary leading-tight">
+            <motion.div 
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true, amount: 0.3 }}
+              variants={{
+                hidden: { opacity: 0 },
+                show: { opacity: 1, transition: { staggerChildren: 0.1 } }
+              }}
+              className="lg:col-span-5 flex flex-col justify-center h-full z-20"
+            >
+              <div className="mb-8 lg:mb-12 overflow-hidden">
+                <motion.h2 
+                  variants={{
+                    hidden: { y: 60, opacity: 0, rotateX: -30 },
+                    show: { y: 0, opacity: 1, rotateX: 0, transition: { type: "spring", bounce: 0.4, duration: 1 } }
+                  }}
+                  className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black text-primary leading-tight"
+                >
                   Featured<br />Works
-                </h2>
+                </motion.h2>
               </div>
 
               <div className="flex flex-col gap-5 relative pl-5 border-l-2 border-border py-2">
+                <motion.div
+                  className="absolute left-[-2px] w-[2px] bg-accent rounded-full origin-top"
+                  initial={{ scaleY: 0 }}
+                  whileInView={{ scaleY: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1, delay: 0.5 }}
+                />
                 <motion.div
                   className="absolute left-[-2px] w-[2px] bg-accent rounded-full"
                   animate={{
@@ -226,9 +256,17 @@ export default function Projects({ projects }: { projects: Project[] }) {
                     top: `${(activeIndex / numProjects) * 100}%`,
                   }}
                   transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                  style={{ zIndex: 10 }}
                 />
                 {projects.map((p, i) => (
-                  <div key={p.id} className="flex items-baseline gap-4 group transition-all duration-300">
+                  <motion.div 
+                    key={p.id} 
+                    variants={{
+                      hidden: { x: -20, opacity: 0 },
+                      show: { x: 0, opacity: 1, transition: { type: "spring", bounce: 0.3 } }
+                    }}
+                    className="flex items-baseline gap-4 group transition-all duration-300"
+                  >
                     <span className={`font-mono text-sm sm:text-base font-bold transition-colors duration-500 ${
                       i === activeIndex ? 'text-accent' : 'text-muted/40 group-hover:text-muted/60'
                     }`}>
@@ -239,10 +277,10 @@ export default function Projects({ projects }: { projects: Project[] }) {
                     }`}>
                       {p.name ?? 'Untitled Project'}
                     </h3>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
-            </div>
+            </motion.div>
 
             {/* RIGHT: Card pile with inertia tilt */}
             <div className="lg:col-span-7 relative h-[60vh] lg:h-[85vh] w-full flex items-center justify-center perspective-1000 mt-4 lg:mt-0">

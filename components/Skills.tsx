@@ -44,6 +44,7 @@ export default function Skills({ skills }: { skills: Skill[] }) {
   const hoveredRef      = useRef<number | null>(null)
   const timeRef         = useRef(0)
   const isMobileRef     = useRef(false)
+  const isIntersectingRef = useRef(false)
 
   // React state only for labels (hover tooltip)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
@@ -100,7 +101,7 @@ export default function Skills({ skills }: { skills: Skill[] }) {
           noiseOffset: idx * 137.5,
           domRef: nodeIconRefs[idx],
           svgLineRef: nodeSvgRefs[idx],
-          entryDelay: idx * 8 + Math.random() * 30, // Increased stagger delay
+          entryDelay: idx * 3 + Math.random() * 10, // Faster stagger delay
           entryTime: 0,
           opacity: 0,
           scale: 0.5
@@ -113,6 +114,9 @@ export default function Skills({ skills }: { skills: Skill[] }) {
 
   // Main physics loop
   const tick = useCallback(() => {
+    rafRef.current = requestAnimationFrame(tick)
+    if (!isIntersectingRef.current) return // pause calculations when off-screen
+
     timeRef.current += 1
     const t = timeRef.current
     const cursor = cursorRef.current
@@ -130,8 +134,8 @@ export default function Skills({ skills }: { skills: Skill[] }) {
 
       node.entryTime += 1
       const et = node.entryTime
-      const ENTRY_DURATION = 90 // ~1.5s morph
-      const systemRatio = Math.min(1, Math.max(0, (et - 30) / 60))
+      const ENTRY_DURATION = 50 // Faster morph
+      const systemRatio = Math.min(1, Math.max(0, (et - 15) / 35))
 
       // Orbital Slot Position
       node.baseAngle += node.orbitSpeed
@@ -143,7 +147,7 @@ export default function Skills({ skills }: { skills: Skill[] }) {
       // ─── GRAVITATIONAL PULL vs SPRING ───
       if (et < ENTRY_DURATION) {
          // High initial force gracefully reverting to standard orbit spring
-         const initialForce = 0.05
+         const initialForce = 0.08
          const stdSpring = 0.015
          const progress = et / ENTRY_DURATION
          const spring = initialForce * (1 - progress) + stdSpring * progress
@@ -152,11 +156,11 @@ export default function Skills({ skills }: { skills: Skill[] }) {
          ay = (targetY - node.y) * spring
 
          // Visual Entry Map
-         node.opacity = Math.min(1, et / 20)
-         if (et < 35) {
-            node.scale = 0.5 + (et / 35) * 0.6 // 0.5 -> 1.1
+         node.opacity = Math.min(1, et / 15)
+         if (et < 25) {
+            node.scale = 0.5 + (et / 25) * 0.6 // 0.5 -> 1.1
          } else {
-            const shrink = Math.max(0, 1 - (et - 35) / 30) 
+            const shrink = Math.max(0, 1 - (et - 25) / 25) 
             node.scale = 1.0 + shrink * 0.1 // 1.1 -> 1.0
          }
       } else {
@@ -263,8 +267,6 @@ export default function Skills({ skills }: { skills: Skill[] }) {
       const pulse = 1 + Math.sin(t * 0.04) * 0.025
       centerRef.current.style.transform = `scale(${pulse})`
     }
-
-    rafRef.current = requestAnimationFrame(tick)
   }, [])
 
   // Ripple wave
@@ -292,17 +294,17 @@ export default function Skills({ skills }: { skills: Skill[] }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        isIntersectingRef.current = entry.isIntersecting
+        if (entry.isIntersecting && !isVisible) {
           setIsVisible(true)
-          observer.disconnect()
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.05 }
     )
 
     if (containerRef.current) observer.observe(containerRef.current)
     return () => observer.disconnect()
-  }, [])
+  }, [isVisible])
 
   useEffect(() => {
     if (!isVisible || isMobileRef.current) return
@@ -374,7 +376,10 @@ export default function Skills({ skills }: { skills: Skill[] }) {
                 className="inline-flex items-center gap-2 bg-surface border border-accent-soft rounded-full px-4 py-2 font-body text-primary text-sm hover:border-accent transition-colors shadow-sm"
               >
                 {skill.icon_url ? (
-                  <Image src={skill.icon_url} alt={skill.name ?? ''} width={20} height={20} className="w-5 h-5 object-contain" />
+                  <div className="relative w-5 h-5 flex items-center justify-center pointer-events-none">
+                    <div className="absolute inset-0 bg-white/80 rounded-full blur-[4px] -z-10 scale-125" />
+                    <Image src={skill.icon_url} alt={skill.name ?? ''} width={20} height={20} className="w-full h-full object-contain relative z-10" />
+                  </div>
                 ) : (
                   <span className="text-secondary font-bold text-xs">{skill.name?.charAt(0)}</span>
                 )}
@@ -460,13 +465,16 @@ export default function Skills({ skills }: { skills: Skill[] }) {
                 }`}
               >
                 {skill.icon_url ? (
-                  <Image
-                    src={skill.icon_url}
-                    alt={skill.name ?? ''}
-                    width={32}
-                    height={32}
-                    className="w-8 h-8 md:w-10 md:h-10 object-contain pointer-events-none"
-                  />
+                  <div className="relative w-8 h-8 md:w-10 md:h-10 flex items-center justify-center pointer-events-none">
+                    <div className="absolute inset-0 bg-white/80 rounded-full blur-[8px] -z-10 scale-125" />
+                    <Image
+                      src={skill.icon_url}
+                      alt={skill.name ?? ''}
+                      width={32}
+                      height={32}
+                      className="w-full h-full object-contain relative z-10"
+                    />
+                  </div>
                 ) : (
                   <span className="text-secondary font-bold text-lg pointer-events-none">
                     {(skill.name ?? '?').charAt(0)}

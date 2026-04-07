@@ -214,7 +214,7 @@ export default function About({
   const smoothY = useSpring(yParallax, { stiffness: 35, damping: 25, mass: 1 })
 
   return (
-    <section id="about" className="relative py-24 px-4 bg-surface-alt overflow-hidden" ref={sectionRef}>
+    <section id="about" className="relative py-24 px-4 overflow-hidden" ref={sectionRef}>
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div
           variants={containerVariants}
@@ -227,7 +227,7 @@ export default function About({
             className="w-[100vw] relative left-1/2 -translate-x-1/2 pointer-events-none overflow-hidden select-none"
             style={{ y: smoothY, zIndex: 0, marginBottom: 0 }}
             initial={{ opacity: 0 }}
-            animate={inView ? { opacity: [0.03, 0.14, 0.07] } : { opacity: 0.03 }}
+            animate={inView ? { opacity: [0.05, 0.25, 0.15] } : { opacity: 0.05 }}
             transition={{ duration: 3, times: [0, 0.3, 1], ease: "easeOut" }}
           >
             <div 
@@ -251,7 +251,7 @@ export default function About({
                     className="flex-none text-[18vw] sm:text-[15vw] lg:text-[13vw] font-heading font-black text-primary uppercase whitespace-nowrap pr-12"
                     style={{
                       lineHeight: 0.95,
-                      textShadow: '0 0 15px rgba(255,255,255,0.20), 0 0 40px rgba(255,255,255,0.13), 0 0 90px rgba(255,255,255,0.07), 0 0 6px rgba(210,210,255,0.12)',
+                      textShadow: '0 0 20px rgba(255,255,255,0.1)',
                     }}
                   >
                     {txt}
@@ -270,7 +270,7 @@ export default function About({
                     className="flex-none text-[18vw] sm:text-[15vw] lg:text-[13vw] font-heading font-black text-primary uppercase whitespace-nowrap pr-12"
                     style={{
                       lineHeight: 0.95,
-                      textShadow: '0 0 15px rgba(255,255,255,0.20), 0 0 40px rgba(255,255,255,0.13), 0 0 90px rgba(255,255,255,0.07), 0 0 6px rgba(210,210,255,0.12)',
+                      textShadow: '0 0 20px rgba(255,255,255,0.1)',
                     }}
                   >
                     {txt}
@@ -334,9 +334,11 @@ export default function About({
                         <p className="font-body text-sm text-secondary mb-3">
                           {edu.start_year ?? '?'} – {edu.end_year ?? 'Present'}{edu.gpa ? ` · GPA ${edu.gpa}` : ''}
                         </p>
-                        <span className="bg-accent-purple/10 text-accent-purple text-xs font-semibold px-3 py-1.5 rounded-full inline-block">
-                          Computer Science
-                        </span>
+                        {edu.program_studi && (
+                          <span className="bg-accent-purple/10 text-accent-purple text-xs font-semibold px-3 py-1.5 rounded-full inline-block mt-2">
+                            {edu.program_studi}
+                          </span>
+                        )}
                       </div>
                     )) : <p className="text-secondary text-sm">No education data.</p>}
                   </div>

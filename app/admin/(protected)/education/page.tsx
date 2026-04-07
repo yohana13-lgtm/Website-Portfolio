@@ -15,6 +15,7 @@ export default function EducationPage() {
   
   const [formData, setFormData] = useState({
     university_name: '',
+    program_studi: '',
     gpa: '',
     start_year: '',
     end_year: '',
@@ -36,6 +37,7 @@ export default function EducationPage() {
       setEditingId(edu.id)
       setFormData({
         university_name: edu.university_name || '',
+        program_studi: edu.program_studi || '',
         gpa: edu.gpa?.toString() || '',
         start_year: edu.start_year?.toString() || '',
         end_year: edu.end_year?.toString() || '',
@@ -43,7 +45,7 @@ export default function EducationPage() {
     } else {
       setEditingId(null)
       setFormData({
-        university_name: '', gpa: '', start_year: '', end_year: ''
+        university_name: '', program_studi: '', gpa: '', start_year: '', end_year: ''
       })
     }
     setIsModalOpen(true)
@@ -59,6 +61,7 @@ export default function EducationPage() {
       const { error } = await supabase.from('education').upsert({
         id,
         university_name: formData.university_name,
+        program_studi: formData.program_studi || null,
         gpa: formData.gpa === '' ? null : parseFloat(formData.gpa),
         start_year: formData.start_year === '' ? null : parseInt(formData.start_year),
         end_year: formData.end_year === '' ? null : parseInt(formData.end_year),
@@ -109,6 +112,7 @@ export default function EducationPage() {
                 <tr>
                   <th className="py-4 px-6 font-medium w-16">No</th>
                   <th className="py-4 px-6 font-medium">University</th>
+                  <th className="py-4 px-6 font-medium">Program Studi</th>
                   <th className="py-4 px-6 font-medium">GPA</th>
                   <th className="py-4 px-6 font-medium">Years</th>
                   <th className="py-4 px-6 font-medium text-right">Actions</th>
@@ -119,6 +123,7 @@ export default function EducationPage() {
                   <tr key={edu.id} className="hover:bg-slate-50/50">
                     <td className="py-4 px-6 text-slate-500 font-medium">{index + 1}</td>
                     <td className="py-4 px-6 font-semibold text-slate-800">{edu.university_name || 'University'}</td>
+                    <td className="py-4 px-6 text-sm text-slate-600">{edu.program_studi || '-'}</td>
                     <td className="py-4 px-6 text-sm text-slate-600">{edu.gpa || '-'}</td>
                     <td className="py-4 px-6 text-sm text-slate-600">
                       {edu.start_year || '?'} – {edu.end_year || 'Present'}
@@ -163,6 +168,16 @@ export default function EducationPage() {
                   type="text"
                   value={formData.university_name}
                   onChange={e => setFormData({...formData, university_name: e.target.value})}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:border-accent outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Program Studi</label>
+                <input
+                  type="text"
+                  value={formData.program_studi}
+                  onChange={e => setFormData({...formData, program_studi: e.target.value})}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 focus:border-accent outline-none"
                 />
               </div>

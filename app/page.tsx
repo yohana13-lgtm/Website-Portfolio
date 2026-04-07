@@ -8,7 +8,7 @@ import Certificates from '@/components/Certificates'
 import Contact from '@/components/Contact'
 import Footer from '@/components/Footer'
 
-export const revalidate = 0 // Disable cache for dynamic content
+export const revalidate = 3600 // Cache for 1 hour for optimal load times
 
 export default async function HomePage() {
   const supabase = await createServerSupabase()
@@ -55,7 +55,7 @@ export default async function HomePage() {
         <Projects projects={projects ?? []} />
         <Certificates certificates={certificates ?? []} />
       </div>
-      <Contact />
+      <Contact profile={profile} />
       <Footer profile={profile} />
     </main>
   )

@@ -60,7 +60,7 @@ export default function SplashScreen({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       setExiting(true)
-    }, 3000)
+    }, 1800)
 
     return () => clearTimeout(timer)
   }, [])

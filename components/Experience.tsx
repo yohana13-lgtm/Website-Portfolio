@@ -213,11 +213,11 @@ export default function Experience({ experiences }: { experiences: ExperienceTyp
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.1 }}
-          transition={{ duration: 0.5 }}
-          className="mb-14"
+          initial={{ opacity: 0, y: 40, rotateX: -20 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
+          className="mb-14 origin-bottom"
         >
           <h2 className="font-heading text-4xl font-black text-primary">
             Experience
